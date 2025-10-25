@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Lourdes College Student Government</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: #fff0f6;
+    }
+
+    header {
+      background-color: #ff4fa7;
+      color: white;
+      text-align: center;
+      padding: 15px 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background-color: #ffb6d9;
+      padding-top: 20px;
+      position: sticky;
+      top: 70px;
+      height: calc(100vh - 70px);
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #ff4fa7;
+    }
+
+    /* Main content */
+    .content {
+      flex-grow: 1;
+      padding: 30px;
+    }
+
+    h2 {
+      color: #ff4fa7;
+      margin-bottom: 15px;
+    }
+
+    /* Officer Cards */
+    .officer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .officer-card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .officer-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 3px solid #ff4fa7;
+      margin-bottom: 10px;
+      background-color: #ffe4ef;
+    }
+
+    .officer-card input[type="file"] {
+      display: none;
+    }
+
+    .officer-card label.upload-btn {
+      background-color: #ffb6d9;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .officer-card input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 2px solid #ffb6d9;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .officer-card button {
+      background-color: #ff4fa7;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .officer-card button:hover {
+      background-color: #e93e91;
+    }
+
+    .officer-card p {
+      font-weight: 600;
+      color: #ff4fa7;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>ADMIN DASHBOARD | LOURDES COLLEGE STUDENT GOVERNMENT</header>
+
+  <div class="dashboard">
+    <div class="sidebar">
+      <a href="#officers">Officers</a>
+      <a href="#events">Events</a>
+      <a href="#fines">Fines</a>
+      <a href="login.html">Logout</a>
+    </div>
+
+    <div class="content">
+      <section id="officers">
+        <h2>Officer Profiles</h2>
+        <div class="officer-grid" id="officerGrid"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const officers = [
+      { position: "President", photo: "images/president.png" },
+      { position: "Executive Secretary", photo: "images/executive_sec.png" },
+      { position: "Secretary of Social Affairs", photo: "images/social_affairs.png" },
+      { position: "Secretary of Finance", photo: "images/finance.png" },
+      { position: "Secretary of Audit", photo: "images/audit.png" },
+      { position: "Secretary of Information", photo: "images/information.png" },
+      { position: "Commissioner of AISACCIT", photo: "images/aisaccit.png" },
+      { position: "Commissioner of Allied Health", photo: "images/allied_health.png" },
+      { position: "Commissioner of Arts & Sciences", photo: "images/artscie.png" },
+      { position: "Commissioner of Business Education", photo: "images/bus-ed.png" },
+      { position: "Commissioner of Hospitality Management", photo: "images/hospitality_management.png" },
+      { position: "Commissioner of Social Work", photo: "images/socialwork.png" }
+    ];
+
+    const officerGrid = document.getElementById('officerGrid');
+
+    officers.forEach(officer => {
+      const savedData = JSON.parse(localStorage.getItem(officer.position)) || {};
+      const card = document.createElement('div');
+      card.classList.add('officer-card');
+
+      const imgSrc = savedData.photo || officer.photo || 'https://via.placeholder.com/300x200';
+      const nameVal = savedData.name || '';
+
+      card.innerHTML = `
+        <img src="${imgSrc}" alt="${officer.position}" id="photo-${officer.position}">
+        <label class="upload-btn" for="file-${officer.position}">Upload Photo</label>
+        <input type="file" id="file-${officer.position}" accept="image/*" onchange="updatePhoto(event, '${officer.position}')">
+        <input type="text" id="name-${officer.position}" placeholder="Enter ${officer.position} name" value="${nameVal}">
+        <button onclick="saveOfficer('${officer.position}')">Save</button>
+        <p>${officer.position}</p>
+      `;
+
+      officerGrid.appendChild(card);
+    });
+
+    function updatePhoto(event, pos) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById(`photo-${pos}`);
+          img.src = e.target.result;
+
+          const savedData = JSON.parse(localStorage.getItem(pos)) || {};
+          savedData.photo = e.target.result;
+          localStorage.setItem(pos, JSON.stringify(savedData));
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function saveOfficer(pos) {
+      const name = document.getElementById(`name-${pos}`).value;
+      const savedData = JSON.parse(localStorage.getItem(pos)) || {};
+      savedData.name = name;
+      localStorage.setItem(pos, JSON.stringify(savedData));
+      alert(`${pos} saved as ${name}`);
+    }
+  </script>
+</body>
+</html>

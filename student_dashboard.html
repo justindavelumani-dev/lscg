@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - Lourdes College SG</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Welcome Student</h1>
+    <nav>
+      <button onclick="showStudentTab('studentEvents')">Events</button>
+      <button onclick="showStudentTab('studentFines')">Fines</button>
+      <button onclick="logoutStudent()">Logout</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="studentEvents" class="tab-content active">
+      <h2>Upcoming Events</h2>
+      <div id="studentEventList" class="event-list"></div>
+    </section>
+
+    <section id="studentFines" class="tab-content">
+      <h2>Your Fines</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Reason</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="studentFinesBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
